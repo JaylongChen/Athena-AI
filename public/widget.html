@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+  <body style="font-family: Arial, sans-serif; padding: 16px;">
+    <h2>Crypto Market Monitor</h2>
+    <p id="msg">Widget loaded.</p>
+    <button id="btn">Change to 7D</button>
+
+    <script>
+      let data = window.openai?.toolOutput || {};
+      const msg = document.getElementById("msg");
+
+      function render() {
+        msg.textContent = `Loaded ${data.items?.length || 0} assets | sort=${data.sortBy || ""} | timeframe=${data.timeframe || ""}`;
+      }
+
+      document.getElementById("btn").addEventListener("click", async () => {
+        if (!window.openai?.callTool) return;
+        const res = await window.openai.callTool("get_crypto_markets", {
+          sortBy: "market_cap_desc",
+          timeframe: "7d",
+          limit: 10
+        });
+        if (res?.structuredContent) {
+          data = res.structuredContent;
+          render();
+        }
+      });
+
+      window.addEventListener("openai:set_globals", (e) => {
+        const next = e.detail?.globals?.toolOutput;
+        if (next) {
+          data = next;
+          render();
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>
